@@ -1,0 +1,4 @@
+__pycache__/
+*.py[cod]
+*.o
+/lab-08-pathfinding/graph_algorithms

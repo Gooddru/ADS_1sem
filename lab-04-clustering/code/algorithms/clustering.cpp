@@ -2,9 +2,15 @@
 #include <iostream>
 #include <limits>
 #include <cassert>
+#include <cmath>
+#include <stdexcept>
 
 // Функция для вычисления метрики кластера
 double calculateMetric(const std::vector<double> &cluster) {
+    if (cluster.empty()) {
+        return 0.0;
+    }
+
     double sum = 0;
     // Суммируем все значения в кластере
     for (double value: cluster) {
@@ -24,7 +30,7 @@ double calculateMetric(const std::vector<double> &cluster) {
 
 
 // Рекурсивная функция для нахождения всех возможных кластеров
-void findClusters(const std::vector<double> &array, int index, int K,
+void findClusters(const std::vector<double> &array, std::size_t index, std::size_t K,
                   std::vector<std::vector<std::vector<double>>> &allClusters,
                   std::vector<std::vector<double>> &currentClusters) {
     // Если достигнут конец массива
@@ -37,7 +43,7 @@ void findClusters(const std::vector<double> &array, int index, int K,
     }
 
     // Рекурсивно добавляем элементы в существующие кластеры
-    for (int i = 0; i < currentClusters.size(); ++i) {
+    for (std::size_t i = 0; i < currentClusters.size(); ++i) {
         currentClusters[i].push_back(array[index]); // Добавляем элемент
         findClusters(array, index + 1, K, allClusters, currentClusters); // Рекурсивный вызов
         currentClusters[i].pop_back(); // Удаляем элемент для следующего вызова
@@ -56,10 +62,14 @@ void findClusters(const std::vector<double> &array, int index, int K,
 
 // Функция для нахождения оптимальных кластеров
 std::vector<std::vector<double>> findOptimalClusters(const std::vector<double> &array, int K) {
+    if (K <= 0 || static_cast<std::size_t>(K) > array.size()) {
+        throw std::invalid_argument("Число кластеров должно быть от 1 до размера массива.");
+    }
+
     std::vector<std::vector<std::vector<double>>> allClusters;  // Для хранения всех кластеров
     std::vector<std::vector<double>> currentClusters;  // Для текущих кластеров
 
-    findClusters(array, 0, K, allClusters, currentClusters);
+    findClusters(array, 0, static_cast<std::size_t>(K), allClusters, currentClusters);
 
     // Поиск кластера с минимальной метрикой
     double minMetric = std::numeric_limits<double>::max();  // Инициализируем минимальную метрику
@@ -126,7 +136,7 @@ void runTests() {
     std::vector<double> testCluster7 = {10, 20, 30, 40, 50};
     assert(calculateMetric(testCluster7) == 60.0); // Ожидаемое значение: 60.0 (отклонения от 30)
 
-    std::cout << "All tests for calculateMetric passed!" << std::endl;
+    std::cout << "Тесты метрики кластеров пройдены." << std::endl;
 
     // Тесты для findOptimalClusters
     // Тест 1: Проверка на правильное разбиение массива на два равных кластера
@@ -176,5 +186,5 @@ void runTests() {
                                                   {1000.0}};
     assert(findOptimalClusters(input7, 3) == expected7);
 
-    std::cout << "All tests for findOptimalClusters passed!" << std::endl;
+    std::cout << "Тесты кластеризации пройдены." << std::endl;
 }

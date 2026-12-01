@@ -11,7 +11,7 @@
 #include <algorithm>
 
 // Конструктор узла графа, принимает долготу и широту
-Node::Node(double lon, double lat) : lon(lon), lat(lat) {}
+Node::Node(double lon, double lat) : lat(lat), lon(lon) {}
 
 // Получение долготы (longitude) узла
 double Node::getLongitude() const {
@@ -67,7 +67,7 @@ Node *Graph::getNode(double lon, double lat) {
 void Graph::readFromFile(const std::string &filename) {
     std::ifstream file(filename);  // Открытие файла
     if (!file.is_open()) {  // Если файл не открылся, выводим ошибку
-        std::cerr << "Error: can't open file" << filename << std::endl;
+        std::cerr << "Ошибка: не удалось открыть файл " << filename << ".\n";
         return;
     }
 
@@ -85,7 +85,7 @@ void Graph::readFromFile(const std::string &filename) {
             std::istringstream parent_stream(parent_data);
             // Чтение координат родительского узла
             if (!(parent_stream >> lon1 >> lat1)) {
-                std::cerr << "Error parsing coordinates parents nodes: " << parent_data << std::endl;
+                std::cerr << "Ошибка при чтении координат вершины: " << parent_data << '\n';
                 continue;
             }
 
@@ -102,7 +102,7 @@ void Graph::readFromFile(const std::string &filename) {
                 std::istringstream edge_stream(edges_data);
                 // Чтение координат и веса рёбер
                 if (!(edge_stream >> lon2 >> lat2 >> weight)) {
-                    std::cerr << "Error parsing edges: " << edges_data << std::endl;
+                    std::cerr << "Ошибка при чтении ребра: " << edges_data << '\n';
                     continue;
                 }
 
@@ -126,12 +126,12 @@ void Graph::readFromFile(const std::string &filename) {
 // Вывод пути, представленного вектором узлов
 void Graph::printPath(const std::vector<Node *> &path) const {
     if (path.empty()) {  // Если путь пуст, выводим сообщение об ошибке
-        std::cout << "Path is not find.\n";
+        std::cout << "Путь не найден.\n";
         return;
     }
 
     double total_length = 0.0;  // Инициализация переменной для вычисления общей длины пути
-    std::cout << "Path:" << std::endl;
+    std::cout << "Путь:" << std::endl;
     for (size_t i = 0; i < path.size(); ++i) {
         std::cout << "(" << path[i]->getLatitude() << ", " << path[i]->getLongitude() << ")";
         if (i < path.size() - 1) {
@@ -145,7 +145,7 @@ void Graph::printPath(const std::vector<Node *> &path) const {
             }
         }
     }
-    std::cout << "\nTotal length of path: " << total_length << std::endl;  // Выводим общую длину пути
+    std::cout << "\nОбщая длина пути: " << total_length << std::endl;
 }
 
 // Поиск ближайшего узла в графе на основе координат

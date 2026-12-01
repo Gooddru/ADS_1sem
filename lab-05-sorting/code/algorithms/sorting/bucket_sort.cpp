@@ -26,6 +26,7 @@
 #include <iostream>
 #include <vector>
 #include <cassert>
+#include <algorithm>
 
 float findMin(const std::vector<float> &array) {
     float min = array[0];
@@ -58,51 +59,35 @@ void insertionSort(std::vector<float> &bucket) {
 
 // Функция сортировки бакетом
 void bucketSort(std::vector<float> &array) {
-    // Находим минимальное и максимальное значения в массиве
-    // Это нужно для того, чтобы правильно распределить элементы по бакетам.
-    float min = findMin(array);
-    float max = findMax(array);
-
-    // Количество бакетов (корзин) зависит от количества элементов в массиве
-    // Например, если у нас 10 элементов, создадим 10 бакетов.
-    // Можно изменить на любое другое количество бакетов, например, n / 2 или n / 10
-    int bucketCount = array.size();  // В данном случае количество бакетов = количеству элементов в массиве
-
-    // Создаем бакеты (корзины) — это массив из векторов
-    // Каждый бакет будет хранить значения, которые попадают в его диапазон.
-    std::vector<float> buckets[bucketCount];
-
-    // Разделяем элементы массива на бакеты (корзины)
-    for (size_t i = 0; i < array.size(); ++i) {
-        // Рассчитываем индекс для текущего элемента, который будет определять, в какой бакет его поместить.
-        // Индекс зависит от разницы между значением элемента и минимальным значением,
-        // а также от диапазона возможных значений (от min до max).
-        int index = (array[i] - min) * (bucketCount - 1) / (max - min);
-
-        // Помещаем элемент в соответствующий бакет
-        // Здесь индекс бакета зависит от значения элемента.
-        buckets[index].push_back(array[i]);
+    if (array.empty()) {
+        return;
     }
 
+    float min = findMin(array);
+    float max = findMax(array);
+    if (min == max) {
+        return;
+    }
 
-    // Сортируем каждый бакет с помощью сортировки вставками
-    // В зависимости от того, сколько элементов в каждом бакете, используется сортировка вставками.
-    // Это происходит, потому что в большинстве случаев количество элементов в бакете
-    // будет небольшим (что делает сортировку вставками эффективной).
-    for (int i = 0; i < bucketCount; ++i) {
-        // Если бакет не пустой, сортируем его
-        if (!buckets[i].empty()) {
-            insertionSort(buckets[i]);  // Сортировка вставками для каждого бакета
+    const std::size_t bucketCount = array.size();
+    std::vector<std::vector<float>> buckets(bucketCount);
+    for (const float value : array) {
+        const auto scaledIndex = static_cast<std::size_t>(
+            (value - min) * static_cast<float>(bucketCount - 1) / (max - min));
+        const std::size_t index = std::min(scaledIndex, bucketCount - 1);
+        buckets[index].push_back(value);
+    }
+
+    for (auto &bucket : buckets) {
+        if (!bucket.empty()) {
+            insertionSort(bucket);
         }
     }
 
-    // Собираем отсортированные элементы обратно в массив
-    // После того как все бакеты отсортированы, объединяем их в один отсортированный массив.
     size_t index = 0;
-    for (int i = 0; i < bucketCount; ++i) {
-        for (size_t j = 0; j < buckets[i].size(); ++j) {
-            // Сначала заполняем исходный массив отсортированными элементами
-            array[index++] = buckets[i][j];
+    for (const auto &bucket : buckets) {
+        for (float value : bucket) {
+            array[index++] = value;
         }
     }
 }
@@ -143,27 +128,41 @@ void runTests() {
     bucketSort(bestCase);
     assert(isSorted(bestCase));
 
-    std::cout << "All tests passed successfully!" << std::endl;
+    std::vector<float> constantValues(3, 2.0f);
+    bucketSort(constantValues);
+    assert(isSorted(constantValues));
+
+    std::vector<float> emptyValues;
+    bucketSort(emptyValues);
+    assert(isSorted(emptyValues));
+
+    std::cout << "Все тесты пройдены." << std::endl;
 }
 
 int main() {
     runTests();
 
     int n;
-    std::cout << "Enter the number of elements: ";
-    std::cin >> n;
+    std::cout << "Введите количество элементов: ";
+    if (!(std::cin >> n) || n < 0) {
+        std::cerr << "Ошибка: укажите неотрицательное количество элементов.\n";
+        return 1;
+    }
 
     std::vector<float> array(n);
-    std::cout << "Enter elements:\n";
+    std::cout << "Введите элементы:\n";
     for (int i = 0; i < n; ++i) {
-        std::cin >> array[i];
+        if (!(std::cin >> array[i])) {
+            std::cerr << "Ошибка: не удалось прочитать элементы массива.\n";
+            return 1;
+        }
     }
 
 
     bucketSort(array);
 
-    std::cout << "Sorted array: \n";
-    for (size_t i = 0; i < n; ++i) {
+    std::cout << "Отсортированный массив:\n";
+    for (std::size_t i = 0; i < array.size(); ++i) {
         std::cout << array[i] << " ";
     }
     std::cout << std::endl;

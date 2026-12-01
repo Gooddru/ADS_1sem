@@ -8,33 +8,37 @@
 int main() {
     // Запускаем функцию с тестами
     if (runTests()) {
-        std::cout << "All tests passed" << std::endl;
+        std::cout << "Все тесты пройдены." << std::endl;
     } else {
-        std::cout << "Tests failing" << std::endl;
+        std::cerr << "Ошибка: тесты не пройдены." << std::endl;
+        return 1;
     }
-    // Вводим размер массива
+
     int size;
-    std::cout << "Input size of array : ";
-    std::cin >> size;
-
-    int *array = new int[size]; // создаем динамический массив размером size
-    // Вводим элементы массива
-    std::cout << "Input array elements: ";
-    for (int i = 0; i < size; ++i) {
-        std::cin >> array[i];
+    std::cout << "Введите размер массива: ";
+    if (!(std::cin >> size) || size < 0) {
+        std::cerr << "Ошибка: укажите неотрицательный размер массива.\n";
+        return 1;
     }
 
-    // Перетасовка массива с помощью нашей функции
-    shuffleArray(array,size);
+    int *array = new int[size];
+    std::cout << "Введите элементы массива: ";
+    for (int i = 0; i < size; ++i) {
+        if (!(std::cin >> array[i])) {
+            std::cerr << "Ошибка: не удалось прочитать элементы массива.\n";
+            delete[] array;
+            return 1;
+        }
+    }
 
-    // Выводим перетасованный массив
-    std::cout << "Shuffled array: ";
+    shuffleArray(array, size);
+
+    std::cout << "Перемешанный массив: ";
     for (int i = 0; i < size; ++i) {
         std::cout << array[i] << " ";
     }
     std::cout << std::endl;
 
-    // Освобождаем память
     delete[] array;
     return 0;
 }

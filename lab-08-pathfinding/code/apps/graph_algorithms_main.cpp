@@ -4,10 +4,18 @@
 #include "algorithms/pathfinding.hpp"
 #include "graph/graph.hpp"
 
-int main() {
-    // Создаем граф из файла
+int main(int argc, char *argv[]) {
+    if (argc != 2) {
+        std::cerr << "Использование: graph_algorithms_main <путь-к-файлу-графа>\n";
+        return 2;
+    }
+
     Graph graph;
-    graph.readFromFile("../data/spb_graph.txt");
+    graph.readFromFile(argv[1]);
+    if (graph.nodes.empty()) {
+        std::cerr << "Ошибка: граф не загружен или файл не содержит вершин.\n";
+        return 1;
+    }
 
     // Исходные координаты стартовой и целевой точек
     double start_lon = 30.491759, start_lat = 59.910778;  // Координаты старта
@@ -19,32 +27,32 @@ int main() {
 
     // Проверяем, были ли найдены узлы для старта и цели
     if (!start_node || !goal_node) {
-        std::cerr << "Error: start or goal vertex not found." << std::endl;  // Если хотя бы один узел не найден
+        std::cerr << "Ошибка: не удалось определить начальную или конечную вершину.\n";
         return 1;  // Завершаем программу с ошибкой
     }
 
     // BFS (Поиск в ширину)
-    std::cout << "\nResult of BFS:" << std::endl;
+    std::cout << "\nРезультат BFS:" << std::endl;
     auto start_time = std::chrono::high_resolution_clock::now();  // Записываем время начала
     const std::vector<Node *> bfs_path = bfs(start_node, goal_node);  // Запускаем алгоритм BFS для поиска пути
     auto end_time = std::chrono::high_resolution_clock::now();  // Записываем время окончания
     graph.printPath(bfs_path);  // Выводим найденный путь
     auto bfs_duration = std::chrono::duration_cast<std::chrono::milliseconds>(
             end_time - start_time);  // Рассчитываем время выполнения BFS
-    std::cout << "Time of BFS: " << bfs_duration.count() << " ms" << std::endl;  // Выводим время выполнения BFS
+    std::cout << "Время BFS: " << bfs_duration.count() << " мс" << std::endl;
 
     // DFS (Поиск в глубину)
-    std::cout << "\nResult of DFS:" << std::endl;
+    std::cout << "\nРезультат DFS:" << std::endl;
     start_time = std::chrono::high_resolution_clock::now();  // Записываем время начала
     const std::vector<Node *> dfs_path = dfs(start_node, goal_node);  // Запускаем алгоритм DFS для поиска пути
     end_time = std::chrono::high_resolution_clock::now();  // Записываем время окончания
     graph.printPath(dfs_path);  // Выводим найденный путь
     auto dfs_duration = std::chrono::duration_cast<std::chrono::milliseconds>(
             end_time - start_time);  // Рассчитываем время выполнения DFS
-    std::cout << "Time of DFS: " << dfs_duration.count() << " ms" << std::endl;  // Выводим время выполнения DFS
+    std::cout << "Время DFS: " << dfs_duration.count() << " мс" << std::endl;
 
     // Dijkstra (Алгоритм Дейкстры)
-    std::cout << "\nResult of Dijkstra:" << std::endl;
+    std::cout << "\nРезультат алгоритма Дейкстры:" << std::endl;
     start_time = std::chrono::high_resolution_clock::now();  // Записываем время начала
     std::vector<Node *> dijkstra_path = dijkstra(graph, start_node,
                                                  goal_node);  // Запускаем алгоритм Дейкстры для поиска кратчайшего пути
@@ -52,11 +60,10 @@ int main() {
     graph.printPath(dijkstra_path);  // Выводим найденный путь
     auto dijkstra_duration = std::chrono::duration_cast<std::chrono::milliseconds>(
             end_time - start_time);  // Рассчитываем время выполнения Дейкстры
-    std::cout << "Time of Dijkstra: " << dijkstra_duration.count() << " ms"
-              << std::endl;  // Выводим время выполнения Дейкстры
+    std::cout << "Время алгоритма Дейкстры: " << dijkstra_duration.count() << " мс\n";
 
     // A* (Алгоритм A*)
-    std::cout << "\nResult of A*:" << std::endl;
+    std::cout << "\nРезультат A*:" << std::endl;
     start_time = std::chrono::high_resolution_clock::now();  // Записываем время начала
     std::vector<Node *> a_star_path = A_Star(graph, start_node,
                                              goal_node);  // Запускаем алгоритм A* для поиска пути с учётом эвристики
@@ -64,7 +71,7 @@ int main() {
     graph.printPath(a_star_path);  // Выводим найденный путь
     auto a_star_duration = std::chrono::duration_cast<std::chrono::milliseconds>(
             end_time - start_time);  // Рассчитываем время выполнения A*
-    std::cout << "Time of A*: " << a_star_duration.count() << " ms" << std::endl;  // Выводим время выполнения A*
+    std::cout << "Время A*: " << a_star_duration.count() << " мс" << std::endl;
 
     return 0;  // Завершаем программу
 }

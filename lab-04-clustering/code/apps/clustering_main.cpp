@@ -14,23 +14,31 @@
 */
 
 int main() {
-    runTests(); // Запускаем тесты
+    runTests();
 
     int K;
-    std::cout << "Enter the number of clusters (K):\n";
-    std::cin >> K;
-
-    int n;
-    std::cout << "Enter the number of elements in the array (>=K):\n ";
-    std::cin >> n;
-
-    std::vector<double> array(n);
-    std::cout << "Enter the elements of the array:\n ";
-    for (int i = 0; i < n; ++i) {
-        std::cin >> array[i];
+    std::cout << "Введите количество кластеров (K):\n";
+    if (!(std::cin >> K)) {
+        std::cerr << "Ошибка: не удалось прочитать количество кластеров.\n";
+        return 1;
     }
 
-    findOptimalClusters(array, K);
+    int n;
+    std::cout << "Введите количество элементов массива (не меньше K):\n";
+    if (!(std::cin >> n) || n <= 0 || K <= 0 || K > n) {
+        std::cerr << "Ошибка: количество элементов должно быть положительным, а K — от 1 до n.\n";
+        return 1;
+    }
+
+    std::vector<double> array(n);
+    std::cout << "Введите элементы массива:\n";
+    for (int i = 0; i < n; ++i) {
+        if (!(std::cin >> array[i])) {
+            std::cerr << "Ошибка: не удалось прочитать элементы массива.\n";
+            return 1;
+        }
+    }
+
     printClusters(findOptimalClusters(array, K));
     return 0;
 }

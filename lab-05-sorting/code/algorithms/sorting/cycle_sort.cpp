@@ -29,7 +29,6 @@ void Swap(int &a, int &b) {
 
 void cycleSort(std::vector<int> &array) {
     int n = array.size(); // Получаем размер вектора
-    int writes = 0;
 
     // Проходим по всем элементам и ставим их на правильное место
     for (int cycle_start = 0; cycle_start <= n - 2; cycle_start++) {
@@ -53,7 +52,6 @@ void cycleSort(std::vector<int> &array) {
         // Ставим элемент на его правильную позицию
         if (pos != cycle_start) {
             Swap(item, array[pos]);
-            writes++;
         }
 
         // Поворачиваем остаток цикла
@@ -72,7 +70,6 @@ void cycleSort(std::vector<int> &array) {
             // Ставим элемент на его правильную позицию
             if (item != array[pos]) {
                 Swap(item, array[pos]);
-                writes++;
             }
         }
     }
@@ -104,25 +101,35 @@ void runTests() {
     cycleSort(bestCaseArray);
     assert(isSorted(bestCaseArray));
 
-    std::cout << "All tests passed !" << std::endl;
+    std::vector<int> duplicateValues = {3, 1, 2, 1, 3, 2, 1};
+    cycleSort(duplicateValues);
+    assert(isSorted(duplicateValues));
+
+    std::cout << "Все тесты пройдены." << std::endl;
 }
 
 int main() {
     runTests();
 
     int n;
-    std::cout << "Enter the number of elements in the array: ";
-    std::cin >> n;
+    std::cout << "Введите количество элементов массива: ";
+    if (!(std::cin >> n) || n < 0) {
+        std::cerr << "Ошибка: укажите неотрицательное количество элементов.\n";
+        return 1;
+    }
 
     std::vector<int> array(n);
-    std::cout << "Enter the elements of the array: ";
+    std::cout << "Введите элементы массива: ";
     for (int i = 0; i < n; i++) {
-        std::cin >> array[i];
+        if (!(std::cin >> array[i])) {
+            std::cerr << "Ошибка: не удалось прочитать элементы массива.\n";
+            return 1;
+        }
     }
 
     cycleSort(array);
 
-    std::cout << "Sorted array: " << std::endl;
+    std::cout << "Отсортированный массив: " << std::endl;
     for (int i = 0; i < n; i++)
         std::cout << array[i] << " ";
     std::cout << std::endl;

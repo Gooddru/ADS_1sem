@@ -48,8 +48,8 @@ bool testShuffle(int expected_Size, const int *expected_Array) { // приним
         }
         if (!found) { // если элемент не найден в перемешанном массиве
             allFound = false; // то все элементы не найдены =)
-            std::cerr << "Error: element " << expected_Array[i] << " not found in shuffle."
-                      << std::endl; // выводим ошибку какой элемент не найден
+            std::cerr << "Ошибка: элемент " << expected_Array[i] << " отсутствует в перемешанном массиве."
+                      << std::endl;
         }
     }
 
@@ -92,8 +92,8 @@ bool runTests() {
     }
 
     // Пустой массив
-    int arr5[] = {}; // Ожидаемый массив
-    int size5 = sizeof(arr5) / sizeof(arr5[0]); // Ожидаемый размер
+    int arr5[1] = {}; // Буфер для теста пустого массива
+    int size5 = 0;
     if (!testShuffle(size5, arr5)) {
         return false; // Тест не пройден
 

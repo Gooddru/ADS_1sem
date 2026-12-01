@@ -15,7 +15,6 @@ std::vector<Node *> bfs(Node *start, Node *goal) {
     std::queue<Node *> queue; // Очередь для обработки узлов
     std::unordered_map<Node *, Node *> came_from; // Хэш-мапа для отслеживания предков узлов
     std::unordered_map<Node *, bool> visited; // Хэш-мапа для отслеживания посещённых узлов
-    // Хэш-мапы для оптимизации, чтобы работало не О(ДОХЕРА)
 
     queue.push(start);
     visited[start] = true;

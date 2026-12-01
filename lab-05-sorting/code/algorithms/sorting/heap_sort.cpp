@@ -110,25 +110,31 @@ void runTests() {
     heapSort(testarray5);
     assert(isSorted(testarray5));
 
-    std::cout << "All tests passed successfully!" << std::endl;
+    std::cout << "Все тесты пройдены." << std::endl;
 }
 
 int main() {
     runTests();
 
     int n;
-    std::cout << "Enter the number of elements: ";
-    std::cin >> n;
+    std::cout << "Введите количество элементов: ";
+    if (!(std::cin >> n) || n < 0) {
+        std::cerr << "Ошибка: укажите неотрицательное количество элементов.\n";
+        return 1;
+    }
 
     std::vector<int> array(n);
-    std::cout << "Enter the elements of the array: ";
+    std::cout << "Введите элементы массива: ";
     for (int i = 0; i < n; ++i) {
-        std::cin >> array[i];
+        if (!(std::cin >> array[i])) {
+            std::cerr << "Ошибка: не удалось прочитать элементы массива.\n";
+            return 1;
+        }
     }
 
     heapSort(array);
 
-    std::cout << "Sorted array: ";
+    std::cout << "Отсортированный массив: ";
     for (int i = 0; i < n; ++i) {
         std::cout << array[i] << " ";
     }
